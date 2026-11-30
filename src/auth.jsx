@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { api, errorMessage, getToken, onUnauthorized, setToken } from './api'
+import { loginUrl } from './config'
 
 const AuthContext = createContext(null)
 
@@ -73,8 +74,10 @@ export function AuthProvider({ children }) {
     } catch (error) {
       console.warn('Đăng xuất phía máy chủ không thành công:', errorMessage(error))
     }
-    clear()
-  }, [clear])
+    setToken('')
+    // Quay về website kèm ?dang-xuat=1 để website xóa luôn phiên đăng nhập của nó (cookie thuộc tên miền website).
+    window.location.replace(`${loginUrl}?dang-xuat=1`)
+  }, [])
 
   const value = useMemo(() => ({ status, user, logout }), [status, user, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
